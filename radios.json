@@ -223,6 +223,41 @@
       "city": "Accra",
       "logo": "logos/oroko-radio.jpg",
       "codec": "MP3"
+    },
+    {
+      "name": "Mouthfull Radio",
+      "url": "https://mouthfull-radio.radiocult.fm/stream",
+      "country": "New Zealand",
+      "city": "Wellington",
+      "logo": "logos/mouthfull-radio.jpg"
+    },
+    {
+      "name": "Veneno",
+      "url": "https://radio.veneno.live/stream/main",
+      "country": "Brazil",
+      "city": "São Paulo",
+      "logo": "logos/veneno.jpg"
+    },
+    {
+      "name": "El Recreo FM",
+      "url": "https://radio.elrecreo.fm/listen/elrecreo.fm/radio.mp3",
+      "country": "Mexico",
+      "city": "Mexico City",
+      "logo": "logos/el-recreo-fm.jpg"
+    },
+    {
+      "name": "Internet Public Radio",
+      "url": "https://stream-relay-geo.internetpublicradio.live/stream/main",
+      "country": "Mexico",
+      "city": "Guadalajara",
+      "logo": "logos/internet-public-radio.jpg"
+    },
+    {
+      "name": "East Village Radio",
+      "url": "https://east-village-radio.radiocult.fm/stream",
+      "country": "USA",
+      "city": "New-York",
+      "logo": "logos/east-village-radio.jpg"
     }
   ]
 }
