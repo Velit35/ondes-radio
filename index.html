@@ -553,8 +553,17 @@ function silence() {                 // coupe le téléchargement sans changer l
   audio.removeAttribute('src');
   audio.load();
 }
+/* Prévient le relais qu'on arrête d'écouter : la page de stats ne montre plus cet appareil « en direct » */
+function statsStop() {
+  if (!META || !P.r) return;
+  try {
+    fetch(META + (META.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(P.r.url) + '&u=' + DEV.id + '&stop=1',
+      { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => {});
+  } catch (e) {}
+}
 function stop() {
   if (!P.r) return;
+  if (P.want) statsStop();
   P.want = false;
   clearTimers();
   clearTimeout(T.timer); T.timer = null;
@@ -609,6 +618,7 @@ setInterval(() => {
 }, 2000);
 window.addEventListener('online', () => { if (P.want && P.state !== 'playing') { P.retry = Math.max(0, P.retry - 1); reconnect(true); } });
 window.addEventListener('offline', () => { if (P.want && P.state !== 'playing') setState('offline'); });
+window.addEventListener('pagehide', () => { if (P.want) statsStop(); });   // appli fermée pendant l'écoute
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && P.want && P.state !== 'playing' && P.state !== 'loading') reconnect(true);
 });
