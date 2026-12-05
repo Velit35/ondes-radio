@@ -23,7 +23,7 @@ Tout se passe dans `radios.json`, directement sur github.com (ça marche aussi d
 
 3. Clique sur « Commit changes ». Le site est à jour une à deux minutes plus tard.
 
-L'ordre des blocs dans le fichier = l'ordre dans l'app.
+L'ordre des blocs dans le fichier n'a pas d'importance : l'app range les radios par ordre alphabétique.
 
 ### Les pièges à éviter
 

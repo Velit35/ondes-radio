@@ -353,12 +353,16 @@ function quality(r) {
 const place = r => [r.city, r.country].filter(Boolean).join(', ');
 const subline = r => [r.country, r.city, quality(r)].filter(Boolean).join(' · ');
 
+/* Radios rangées par ordre alphabétique, quel que soit l'ordre dans radios.json
+   (sans tenir compte des majuscules, des accents ni de la ponctuation ; « Channel 2 » après « Channel 1 ») */
+const tri = new Intl.Collator('fr', { sensitivity: 'base', numeric: true, ignorePunctuation: true });
+const parNom = (a, b) => tri.compare(String(a.name || ''), String(b.name || ''));
 async function loadRadios() {
   try {
     const res = await fetch('radios.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
     const j = await res.json();
-    radios = (Array.isArray(j) ? j : j.radios || []).filter(r => r && r.url);
+    radios = (Array.isArray(j) ? j : j.radios || []).filter(r => r && r.url).sort(parNom);
     META = (!Array.isArray(j) && typeof j.meta === 'string') ? j.meta.trim() : '';
     analytics((!Array.isArray(j) && typeof j.analytics === 'string') ? j.analytics.trim() : '');
     try { localStorage.setItem(CACHE_KEY + '.meta', META); } catch (e) {}
