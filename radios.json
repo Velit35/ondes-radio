@@ -267,6 +267,13 @@
       "logo": "logos/east-village-radio.jpg",
       "codec": "MP3",
       "bitrate": 320
+    },
+    {
+      "name": "Radio Galère",
+      "url": "https://live.radiogalere.org/galere",
+      "country": "France",
+      "city": "Marseille",
+      "logo": "logos/radio-galere.jpg"
     }
   ]
 }
