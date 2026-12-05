@@ -360,6 +360,7 @@ async function loadRadios() {
     const j = await res.json();
     radios = (Array.isArray(j) ? j : j.radios || []).filter(r => r && r.url);
     META = (!Array.isArray(j) && typeof j.meta === 'string') ? j.meta.trim() : '';
+    analytics((!Array.isArray(j) && typeof j.analytics === 'string') ? j.analytics.trim() : '');
     try { localStorage.setItem(CACHE_KEY + '.meta', META); } catch (e) {}
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(radios)); } catch (e) {}
   } catch (e) {
@@ -370,6 +371,34 @@ async function loadRadios() {
   if (P.r) { const u = radios.find(r => r.url === P.r.url); if (u) P.r = u; }
   renderList();
 }
+
+/* ---------- Fréquentation ----------
+   Cloudflare Web Analytics (jeton « analytics » dans radios.json) : compte les ouvertures de l'app,
+   sans cookie. Les écoutes, elles, sont comptées par le relais des titres (voir pollTrack). */
+let analyticsOn = false;
+function analytics(token) {
+  if (analyticsOn || !/^[a-f0-9]{16,64}$/i.test(token)) return;
+  analyticsOn = true;
+  const sc = document.createElement('script');
+  sc.type = 'module';                // comme dans le code fourni par Cloudflare
+  sc.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  sc.setAttribute('data-cf-beacon', JSON.stringify({ token, spa: false }));
+  document.head.append(sc);
+}
+/* Numéro d'appareil tiré au hasard (aucune information personnelle), pour compter les auditeurs.
+   « moi » : appui long sur le titre pour que cet appareil ne compte pas dans les stats. */
+const DEV = (() => {
+  let id = '';
+  try { id = localStorage.getItem('ondes.appareil') || ''; } catch (e) {}
+  if (!/^[a-z0-9]{8,32}$/.test(id)) {
+    const a = new Uint8Array(10); crypto.getRandomValues(a);
+    id = Array.from(a, b => (b % 36).toString(36)).join('');
+    try { localStorage.setItem('ondes.appareil', id); } catch (e) {}
+  }
+  let moi = false;
+  try { moi = localStorage.getItem('ondes.moi') === '1'; } catch (e) {}
+  return { id, moi };
+})();
 
 /* ---------- Lecteur ---------- */
 const audio = new Audio();
@@ -451,16 +480,18 @@ function resetTrack(url) {
 function pollTrack() {
   clearTimeout(T.timer); T.timer = null;
   const r = P.r;
-  if (!META || !r || !P.want || r.meta === false || T.busy) return;
+  if (!META || !r || !P.want || T.busy) return;
   const url = r.url;
   T.busy = true;
-  fetch(META + (META.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(url), { cache: 'no-store' })
+  const q = 'url=' + encodeURIComponent(url) + '&u=' + DEV.id + (P.state === 'playing' ? '&on=1' : '')
+    + (DEV.moi ? '&moi=1' : '') + (r.meta === false ? '&notitle=1' : '');
+  fetch(META + (META.includes('?') ? '&' : '?') + q, { cache: 'no-store' })
     .then(res => res.ok ? res.json() : null)
     .then(j => {
       if (!P.r || P.r.url !== url) return;
       const clean = v => String(v || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
       const t0 = clean(j && j.title);
-      const t = /[\p{L}\p{N}]/u.test(t0) ? t0 : '';
+      const t = r.meta !== false && /[\p{L}\p{N}]/u.test(t0) ? t0 : '';
       if (j) { j.artist = clean(j.artist); j.song = clean(j.song); }
       T.fails = j ? 0 : T.fails + 1;
       // on ignore un « titre » qui n'est que le nom de la radio
@@ -991,6 +1022,23 @@ setInterval(() => {
 
 bindPress(backBtn, goBack);
 bindPress($('home'), goHome);
+/* Appui long (1,5 s) sur le titre : cet appareil compte, ou non, dans les stats d'écoute */
+(() => {
+  let t = null;
+  const cancel = () => { clearTimeout(t); t = null; };
+  titleEl.addEventListener('pointerdown', () => {
+    cancel();
+    t = setTimeout(() => {
+      t = null;
+      DEV.moi = !DEV.moi;
+      try { localStorage.setItem('ondes.moi', DEV.moi ? '1' : '0'); } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate(30);
+      toast(DEV.moi ? 'Cet appareil ne compte plus dans les stats' : 'Cet appareil compte de nouveau dans les stats');
+    }, 1500);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => titleEl.addEventListener(ev, cancel));
+  titleEl.addEventListener('contextmenu', e => e.preventDefault());
+})();
 stateBtn.addEventListener('click', openNow);
 
 /* Clavier (ordinateur) : espace = lecture/arrêt, flèches = radio précédente/suivante, Échap = retour */
