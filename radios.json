@@ -273,7 +273,9 @@
       "url": "https://live.radiogalere.org/galere",
       "country": "France",
       "city": "Marseille",
-      "logo": "logos/radio-galere.jpg"
+      "logo": "logos/radio-galere.jpg",
+      "codec": "MP3",
+      "bitrate": 160
     }
   ]
 }
